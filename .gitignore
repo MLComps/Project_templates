@@ -1,1 +1,25 @@
-.claude/
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pkl
+*.parquet
+
+# Data
+data/
+!data/.gitkeep
+
+# Notebooks
+.ipynb_checkpoints
+
+# Experiments
+experiments/
+!experiments/.gitkeep
+
+# Outputs
+outputs/
+!outputs/.gitkeep
+
+# Environment
+.venv/

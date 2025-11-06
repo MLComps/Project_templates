@@ -5,23 +5,27 @@ set -e
 # Machine Learning Competition Bootstrap Script
 # ------------------------------------------------------
 # Creates folder structure + UV env + W&B setup
-# Usage: bash setup.sh [project_name]
+# Usage: bash init.sh [project_name]
 # ======================================================
 
 PROJECT_NAME=${1:-"ml-competition"}
 
 echo "🚀 Setting up new ML competition project: $PROJECT_NAME"
 
+# --- Create project directory ---
+mkdir -p "$PROJECT_NAME"
+cd "$PROJECT_NAME"
+
 # --- Create folder structure ---
-mkdir -p $PROJECT_NAME/{data/{raw,interim,processed,external},notebooks,src/{data,features,models,utils},experiments,scripts,configs,outputs/{submissions,figures}}
+mkdir -p {data/{raw,interim,processed,external},notebooks,src/{data,features,models,utils},experiments,scripts,configs,outputs/{submissions,figures}}
 
 # --- Initialize files ---
-touch $PROJECT_NAME/README.md
-touch $PROJECT_NAME/requirements.txt
-touch $PROJECT_NAME/.gitignore
+touch README.md
+touch requirements.txt
+touch .gitignore
 
 # --- .gitignore ---
-cat <<EOF > $PROJECT_NAME/.gitignore
+cat <<EOF > .gitignore
 # Python
 __pycache__/
 *.pyc
@@ -49,10 +53,9 @@ outputs/
 .venv/
 EOF
 
-find $PROJECT_NAME -type d -empty -exec touch {}/.gitkeep \;
 
 # --- Base YAML Config ---
-cat <<EOF > $PROJECT_NAME/configs/base.yaml
+cat <<EOF > configs/base.yaml
 data:
   train_path: data/processed/train.csv
   valid_path: data/processed/valid.csv
@@ -73,7 +76,7 @@ output:
 EOF
 
 # --- Sample Training Script with W&B ---
-cat <<'EOF' > $PROJECT_NAME/src/models/train_model.py
+cat <<'EOF' > src/models/train_model.py
 import yaml
 import wandb
 import time
@@ -109,7 +112,7 @@ if __name__ == "__main__":
 EOF
 
 # --- Basic pipeline runner ---
-cat <<'EOF' > $PROJECT_NAME/scripts/run_pipeline.sh
+cat <<'EOF' > scripts/run_pipeline.sh
 #!/usr/bin/env bash
 set -e
 
@@ -127,10 +130,10 @@ python src/models/evaluate_model.py --config configs/base.yaml || echo "⚠️ M
 
 echo "✅ Pipeline complete!"
 EOF
-chmod +x $PROJECT_NAME/scripts/run_pipeline.sh
+chmod +x scripts/run_pipeline.sh
 
 # --- Makefile ---
-cat <<EOF > $PROJECT_NAME/Makefile
+cat <<EOF > Makefile
 setup:
 \tbash setup.sh
 
@@ -143,16 +146,15 @@ clean:
 EOF
 
 # --- UV environment setup ---
-cd $PROJECT_NAME
-
 if ! command -v uv &> /dev/null; then
   echo "❌ uv not found. Install with:"
   echo "   curl -LsSf https://astral.sh/uv/install.sh | sh"
   exit 1
 fi
 
+
 echo "📦 Creating Python environment with uv..."
-uv init --package "$PROJECT_NAME" --python 3.11 --no-readme
+uv init --python 3.11 --no-readme
 
 echo "📦 Installing dependencies..."
 uv add numpy pandas scikit-learn pyyaml jupyter matplotlib lightgbm tqdm wandb
@@ -178,6 +180,9 @@ cat <<EOF > notebooks/00_exploration.ipynb
  "nbformat_minor": 5
 }
 EOF
+
+# --- Create .gitkeep files for empty directories ---
+find . -type d -empty -exec touch {}/.gitkeep \;
 
 # --- Final message ---
 echo ""
